@@ -1,14 +1,14 @@
-"""A simple score for how comfortable a month is for a visit."""
+# simple comfort score for each month, used by the travel tab
 
-# The comfort rules. The Travel tab in script.js mentions the 18-26 range, so keep them in sync.
-IDEAL_TEMP_LOW = 18  # °C, the comfortable range starts here
-IDEAL_TEMP_HIGH = 26  # °C, and ends here
-DRY_MONTH_MM = 50  # up to this much rain in a month costs nothing
-WET_MONTH_MM = 150  # at or above this much rain, the score is halved
+# keep the 18-26 range in sync with script.js
+IDEAL_TEMP_LOW = 18  # °C
+IDEAL_TEMP_HIGH = 26  # °C
+DRY_MONTH_MM = 50  # rain up to this much in a month costs nothing
+WET_MONTH_MM = 150  # at this much rain or more the score is halved
 
 
+# 100 inside the comfortable range, heat drops faster than cold
 def temperature_score(temp):
-    """100 inside the comfortable range, falling off outside it (heat falls faster than cold)."""
     if temp < IDEAL_TEMP_LOW:
         return max(0, 100 - (IDEAL_TEMP_LOW - temp) * 8)
     if temp > IDEAL_TEMP_HIGH:
@@ -16,8 +16,8 @@ def temperature_score(temp):
     return 100
 
 
+# 1.0 for a dry month, down to 0.0 for a very wet one
 def rain_factor(rain_mm):
-    """1.0 for a dry month, falling to 0.0 for a very wet one."""
     if rain_mm <= DRY_MONTH_MM:
         return 1.0
     if rain_mm >= WET_MONTH_MM:
@@ -35,8 +35,8 @@ def rating_for(score):
     return "poor"
 
 
+# temperature sets the base score, rain can cut it in half at most
 def add_comfort_scores(months):
-    """Add a 0-100 score and a rating to each month. Temperature sets the base, rain can halve it."""
     for month in months:
         base = temperature_score(month["avg_temp"])
         score = round(base * (0.5 + 0.5 * rain_factor(month["avg_rain"])))

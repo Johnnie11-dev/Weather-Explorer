@@ -6,12 +6,12 @@ from services.open_meteo import WeatherError, get_history
 from services.travel import add_comfort_scores
 
 ARCHIVE_DELAY_DAYS = 5  # the newest days aren't in the archive yet
-TRENDS_TIMEOUT = 40  # long periods are bigger downloads, so wait longer
+TRENDS_TIMEOUT = 40  # long periods are big downloads
 
 
+# average the last N complete years into monthly and yearly numbers
 def get_trends(latitude, longitude, years):
-    """Summarise the last `years` complete calendar years of weather."""
-    # Use whole years only, so every year in the chart is a fair comparison
+    # full calendar years only, so the yearly averages are comparable
     last_year = (date.today() - timedelta(days=ARCHIVE_DELAY_DAYS)).year - 1
     first_year = last_year - years + 1
 
@@ -42,7 +42,7 @@ def get_trends(latitude, longitude, years):
         if rain is not None:
             month_rain[(year, month)] += rain
 
-    # Typical rain for a calendar month = the average of that month's totals across the years
+    # typical rain for a month = average of that month's totals across the years
     rain_by_month = defaultdict(list)
     for (year, month), total in month_rain.items():
         rain_by_month[month].append(total)
@@ -64,7 +64,7 @@ def get_trends(latitude, longitude, years):
     if not months or not yearly:
         raise WeatherError("No climate data is available for this location.")
 
-    # Rate every month for travel comfort (used by the Travel tab)
+    # rate each month for the travel tab
     add_comfort_scores(months)
 
     return {"first_year": first_year, "last_year": last_year, "months": months, "years": yearly}

@@ -3,15 +3,16 @@ import requests
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
-TIMEOUT = 10  # seconds to wait before giving up
+TIMEOUT = 10  # seconds
 
 
+# raised when a lookup fails, the message is safe to show the user
 class WeatherError(Exception):
-    """Raised when we can't get the weather data we need."""
+    pass
 
 
+# find places by name, also used for the search suggestions
 def search_cities(query, count=5):
-    """Find places matching a name, for example while the user is still typing."""
     try:
         response = requests.get(
             GEOCODING_URL,
@@ -35,8 +36,8 @@ def search_cities(query, count=5):
     ]
 
 
+# best match for a name, used when the user searches without picking a suggestion
 def find_city(name):
-    """Turn a city name into the best matching place."""
     places = search_cities(name, count=1)
     if not places:
         raise WeatherError(f"No city found for '{name}'.")
@@ -50,8 +51,8 @@ def find_city(name):
     }
 
 
+# current weather, the next hours and the next 7 days in one request
 def get_forecast(latitude, longitude):
-    """Get current conditions, an hourly forecast and a 7-day forecast for a location."""
     params = {
         "latitude": latitude,
         "longitude": longitude,
@@ -69,8 +70,8 @@ def get_forecast(latitude, longitude):
     return response.json()
 
 
+# daily weather between two dates (YYYY-MM-DD)
 def get_history(latitude, longitude, start_date, end_date, timeout=TIMEOUT):
-    """Get daily weather for a past date range (dates as YYYY-MM-DD)."""
     params = {
         "latitude": latitude,
         "longitude": longitude,

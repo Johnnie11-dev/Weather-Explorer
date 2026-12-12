@@ -1,5 +1,4 @@
-/* ---------- Colors ---------- */
-/* Every color lives in a variable, so dark mode only has to swap these values. */
+/* colors: everything uses these variables, dark mode just swaps the values */
 
 :root {
     color-scheme: light;
@@ -18,7 +17,7 @@
     --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.15);
 
-    /* Travel ratings */
+    /* travel ratings */
     --great-bg: #d1f2dc;
     --great-text: #14532d;
     --good-bg: #e6f4cf;
@@ -84,7 +83,7 @@ h1 {
     margin-bottom: 1.5rem;
 }
 
-/* ---------- Toolbar: units and theme ---------- */
+/* toolbar: units and theme */
 
 .toolbar {
     display: flex;
@@ -126,7 +125,7 @@ h1 {
     cursor: pointer;
 }
 
-/* ---------- Search and suggestions ---------- */
+/* search and suggestions */
 
 .search-form {
     display: flex;
@@ -219,7 +218,7 @@ h1 {
     color: var(--danger);
 }
 
-/* ---------- Tabs ---------- */
+/* tabs */
 
 .tabs {
     display: flex;
@@ -255,7 +254,7 @@ h1 {
     margin-top: 1rem;
 }
 
-/* ---------- Cards ---------- */
+/* cards */
 
 .card {
     background: var(--card);
@@ -275,7 +274,7 @@ h1 {
     font-size: 1rem;
 }
 
-/* ---------- Forecast tab layout ---------- */
+/* forecast tab layout */
 
 .forecast-grid {
     display: grid;
@@ -290,7 +289,7 @@ h1 {
     min-width: 0;
 }
 
-/* ---------- Current weather card ---------- */
+/* current weather card */
 
 .card .place {
     font-size: 1.4rem;
@@ -324,7 +323,7 @@ h1 {
     color: var(--muted);
 }
 
-/* The current-weather card gets colors that match the weather */
+/* the weather card gets colors that match the weather */
 
 .hero {
     color: #ffffff;
@@ -373,7 +372,7 @@ h1 {
     --hero-b: #5b5f86;
 }
 
-/* ---------- Hourly forecast ---------- */
+/* hourly forecast */
 
 .hourly {
     display: flex;
@@ -411,7 +410,7 @@ h1 {
     color: var(--muted);
 }
 
-/* ---------- 7-day forecast ---------- */
+/* 7-day forecast */
 
 .daily-list {
     text-align: left;
@@ -448,7 +447,7 @@ h1 {
     text-align: right;
 }
 
-/* ---------- Forms in the Past weather and Climate tabs ---------- */
+/* form controls in the past weather and climate tabs */
 
 .controls {
     display: flex;
@@ -491,7 +490,7 @@ h1 {
     background: var(--accent-hover);
 }
 
-/* ---------- Past weather ---------- */
+/* past weather */
 
 .summary {
     display: grid;
@@ -547,7 +546,7 @@ h1 {
     font-weight: 600;
 }
 
-/* ---------- Climate charts ---------- */
+/* climate charts */
 
 .highlights {
     display: flex;
@@ -574,7 +573,7 @@ h1 {
     height: 300px;
 }
 
-/* ---------- Travel tab ---------- */
+/* travel tab */
 
 .travel-best {
     margin: 0 0 1rem;
@@ -653,7 +652,7 @@ h1 {
     background: var(--accent-hover);
 }
 
-/* ---------- Wider screens ---------- */
+/* wider screens */
 
 @media (min-width: 600px) {
     .travel-months {
@@ -667,7 +666,7 @@ h1 {
         align-items: start;
     }
 
-    /* The weather card stays in view while you scroll the rest of the forecast */
+    /* weather card stays in view while you scroll the forecast */
     .forecast-grid .hero {
         position: sticky;
         top: 1rem;

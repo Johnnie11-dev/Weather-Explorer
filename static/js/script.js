@@ -1,8 +1,6 @@
-// TODO: replace this with your booking partner's website when you have one.
-// The destination is added to the link automatically (?destination=...).
 const BOOKING_URL = "https://example.com/hotels";
 
-// Open-Meteo describes weather with numeric codes. This turns them into words and icons.
+// open-meteo weather codes -> description and icon
 const WEATHER_CODES = {
     0: ["Clear sky", "☀️"],
     1: ["Mostly clear", "🌤️"],
@@ -40,7 +38,7 @@ function describe(code) {
     return WEATHER_CODES[code] || ["Unknown", "❓"];
 }
 
-// Groups the many weather codes into a few looks, which decide the card's colors
+// group the codes into a few looks, used for the card colors
 function weatherType(code) {
     if (code === 0 || code === 1) return "clear";
     if (code === 2 || code === 3) return "cloudy";
@@ -51,13 +49,13 @@ function weatherType(code) {
     return "cloudy";
 }
 
-// Makes text safe to put inside HTML (city names come from outside our own code)
+// stops city names from being read as html
 function escapeHtml(text) {
     const replacements = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
     return String(text).replace(/[&<>"']/g, (character) => replacements[character]);
 }
 
-/* ---------- Page elements ---------- */
+/* ---------- page elements ---------- */
 
 const form = document.getElementById("search-form");
 const input = document.getElementById("city-input");
@@ -96,27 +94,27 @@ const travelMonths = document.getElementById("travel-months");
 const travelNote = document.getElementById("travel-note");
 const travelAction = document.getElementById("travel-action");
 
-/* ---------- What the page remembers ---------- */
+/* ---------- state ---------- */
 
-// The latest successful search and its data, so we can redraw when the units or theme change
+// latest search and its data, kept so we can redraw when the units or theme change
 let currentPlace = null;
 let lastForecast = null;
 let lastHistory = null;
 let lastTrends = null;
 let activeTab = "forecast";
 
-// Units: "metric" (°C, km/h, mm) or "imperial" (°F, mph, in). The choice is saved in the browser.
+// "metric" or "imperial", saved in the browser
 let units = "metric";
 try {
     if (localStorage.getItem("units") === "imperial") {
         units = "imperial";
     }
 } catch (error) {
-    // Storage can be blocked (for example in private windows). The default is fine.
+    // storage can be blocked (private windows), the default is fine
 }
 
-/* ---------- Units and formatting ---------- */
-// All data from the server is metric. These helpers convert it for display.
+/* ---------- units and formatting ---------- */
+// the server always sends metric, these convert for display
 
 function isImperial() {
     return units === "imperial";
@@ -155,7 +153,7 @@ function rainDecimals() {
     return isImperial() ? 2 : 1;
 }
 
-// "29°C" (or just "29°" when withUnit is false). Missing data shows as a dash.
+// "29°C", or just "29°" when withUnit is false. missing data shows a dash
 function showTemp(celsius, decimals = 0, withUnit = true) {
     if (celsius === null || celsius === undefined) return "–";
     const value = round(convertTemp(celsius), decimals).toFixed(decimals);
@@ -177,13 +175,13 @@ function updateUnitButtons() {
     imperialButton.classList.toggle("active", units === "imperial");
 }
 
-// Switches units and redraws everything that is currently on the page
+// switch units and redraw whatever is on screen
 function setUnits(newUnits) {
     units = newUnits;
     try {
         localStorage.setItem("units", units);
     } catch (error) {
-        // Not being able to save the choice is fine
+        // not being able to save it is fine
     }
     updateUnitButtons();
 
@@ -200,8 +198,8 @@ metricButton.addEventListener("click", () => setUnits("metric"));
 imperialButton.addEventListener("click", () => setUnits("imperial"));
 updateUnitButtons();
 
-/* ---------- Light and dark theme ---------- */
-// The starting theme is set by a small script in the page's <head>.
+/* ---------- light and dark theme ---------- */
+// the starting theme is set by the script in the <head>
 
 function currentTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -219,24 +217,24 @@ themeButton.addEventListener("click", () => {
     try {
         localStorage.setItem("theme", next);
     } catch (error) {
-        // Not being able to save the choice is fine
+        // not being able to save it is fine
     }
     updateThemeButton();
 
-    // Charts draw their own text and grid lines, so they need redrawing in the new colors
+    // redraw the charts so they pick up the new colors
     if (lastTrends) renderTrends(lastTrends);
 });
 
 updateThemeButton();
 
-// Gives Chart.js the current theme's text and grid colors
+// charts are drawn on a canvas, so they need the theme colors passed in
 function applyChartTheme() {
     const styles = getComputedStyle(document.documentElement);
     Chart.defaults.color = styles.getPropertyValue("--muted").trim();
     Chart.defaults.borderColor = styles.getPropertyValue("--border").trim();
 }
 
-/* ---------- Messages ---------- */
+/* ---------- messages ---------- */
 
 function showMessage(text, isError = false) {
     message.textContent = text;
@@ -248,7 +246,7 @@ function showHistoryMessage(text, isError = false) {
     historyMessage.classList.toggle("error", isError);
 }
 
-// The Climate and Travel tabs share the same data, so they share the same message
+// the climate and travel tabs share the same data, so they share the message too
 function showTrendsMessage(text, isError = false) {
     for (const element of [trendsMessage, travelMessage]) {
         element.textContent = text;
@@ -256,7 +254,7 @@ function showTrendsMessage(text, isError = false) {
     }
 }
 
-/* ---------- Tabs ---------- */
+/* ---------- tabs ---------- */
 
 function showTab(name) {
     activeTab = name;
@@ -270,12 +268,12 @@ function showTab(name) {
         panel.classList.toggle("hidden", panel.id !== `tab-${name}`);
     });
 
-    // Climate and Travel both need the climate data, which loads the first time they're opened
+    // climate and travel both need the climate data, load it the first time
     if (name === "climate" || name === "travel") {
         ensureTrends();
     }
 
-    // Charts need a visible canvas to size themselves, so they are drawn once the tab is showing
+    // charts need a visible canvas to size themselves, so draw them once the tab is open
     if (name === "climate" && lastTrends) {
         drawCharts(lastTrends);
     }
@@ -285,10 +283,11 @@ tabButtons.forEach((button) => {
     button.addEventListener("click", () => showTab(button.dataset.tab));
 });
 
-/* ---------- Live clock for the searched city ---------- */
+/* ---------- local time clock ---------- */
 
 let clockTimer = null;
 
+// ticks every second in the searched city's time zone
 function startClock(timezone) {
     const clock = document.getElementById("local-time");
 
@@ -309,12 +308,12 @@ function startClock(timezone) {
         clock.textContent = `🕒 ${time} · ${date}`;
     }
 
-    clearInterval(clockTimer); // stop the previous city's clock
+    clearInterval(clockTimer); // stop the old city's clock
     update();
     clockTimer = setInterval(update, 1000);
 }
 
-/* ---------- Forecast tab ---------- */
+/* ---------- forecast tab ---------- */
 
 function renderCurrent(place, forecast) {
     const code = forecast.current.weather_code;
@@ -323,7 +322,7 @@ function renderCurrent(place, forecast) {
     const icon = !isDay && (code === 0 || code === 1) ? "🌙" : dayIcon;
     const placeName = escapeHtml(place.country ? `${place.name}, ${place.country}` : place.name);
 
-    // The card's colors follow the weather, and get darker at night
+    // card colors follow the weather and get darker at night
     currentSection.className = `card hero weather-${weatherType(code)}${isDay ? "" : " night"}`;
 
     currentSection.innerHTML = `
@@ -343,7 +342,7 @@ function renderCurrent(place, forecast) {
 function renderHourly(forecast) {
     const hourly = forecast.hourly;
 
-    // Start from the current hour. Times look like "2026-12-12T15:00" in the city's own time.
+    // start at the current hour. times are strings like "2026-12-12T15:00" in the city's own time
     const currentHour = forecast.current.time.slice(0, 13);
     let start = hourly.time.findIndex((time) => time.slice(0, 13) >= currentHour);
     if (start === -1) start = 0;
@@ -391,9 +390,9 @@ function renderDaily(forecast) {
     dailyList.innerHTML = html;
 }
 
-/* ---------- Past weather tab ---------- */
+/* ---------- past weather tab ---------- */
 
-// Turns a Date into "YYYY-MM-DD" using local time, which is what date inputs expect
+// Date -> "YYYY-MM-DD" in local time, which is what date inputs want
 function toInputDate(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -410,7 +409,7 @@ function formatDate(isoDate) {
     });
 }
 
-// Sets the allowed range and a sensible default (one week, ending 5 days ago)
+// allowed date range, and the default is the last week the archive has
 function setupHistoryDates() {
     const latest = new Date();
     latest.setDate(latest.getDate() - 5);
@@ -441,7 +440,7 @@ function renderHistory(history) {
     let totalRain = 0;
     let rainyDays = 0;
 
-    // Go through every day, skipping any days with missing data
+    // loop over the days and skip any with missing data
     for (let i = 0; i < d.time.length; i++) {
         if (d.temperature_2m_max[i] !== null) {
             if (hottest === null || d.temperature_2m_max[i] > d.temperature_2m_max[hottest]) {
@@ -534,9 +533,9 @@ historyForm.addEventListener("submit", (event) => {
     }
 });
 
-/* ---------- Climate data (shared by the Climate and Travel tabs) ---------- */
+/* ---------- climate data (used by the climate and travel tabs) ---------- */
 
-let trendsRequestId = 0; // lets us ignore answers that arrive after a newer request
+let trendsRequestId = 0; // used to ignore answers that arrive after a newer request
 let trendsLoading = false;
 
 function clearTrendsResults() {
@@ -546,7 +545,7 @@ function clearTrendsResults() {
     travelResults.classList.add("hidden");
 }
 
-// Loads the climate data the first time it's needed for a place
+// load the climate data the first time it's needed for a place
 function ensureTrends() {
     if (currentPlace && !lastTrends && !trendsLoading) {
         loadTrends(trendsYears.value);
@@ -565,7 +564,7 @@ async function loadTrends(years) {
         const response = await fetch(url);
         const data = await response.json();
 
-        if (requestId !== trendsRequestId) return; // a newer request has replaced this one
+        if (requestId !== trendsRequestId) return; // a newer request replaced this one
         trendsLoading = false;
 
         if (!response.ok) {
@@ -583,7 +582,7 @@ async function loadTrends(years) {
     }
 }
 
-// Changing the number of years reloads the data
+// changing the years reloads the data
 trendsYears.addEventListener("change", () => {
     if (currentPlace) {
         loadTrends(trendsYears.value);
@@ -595,16 +594,16 @@ function renderTrends(trends) {
     renderTravel(trends);
 }
 
-/* ---------- Climate tab ---------- */
+/* ---------- climate tab ---------- */
 
-// Chart.js keeps a chart attached to its canvas, so we remember them to replace later
+// chart.js keeps each chart attached to its canvas, so remember them to replace later
 let monthlyChart = null;
 let yearlyChart = null;
 
 function renderClimate(trends) {
     const months = trends.months;
 
-    // Pick out the warmest, coolest, wettest and driest months
+    // find the warmest, coolest, wettest and driest months
     const warmest = months.reduce((a, b) => (b.avg_temp > a.avg_temp ? b : a));
     const coolest = months.reduce((a, b) => (b.avg_temp < a.avg_temp ? b : a));
     const wettest = months.reduce((a, b) => (b.avg_rain > a.avg_rain ? b : a));
@@ -619,7 +618,7 @@ function renderClimate(trends) {
     `;
     trendsResults.classList.remove("hidden");
 
-    // Only draw the charts if this tab is showing (showTab draws them when it's opened)
+    // only draw if this tab is showing (showTab draws them when you open it)
     if (activeTab === "climate") {
         drawCharts(trends);
     }
@@ -700,9 +699,9 @@ function drawCharts(trends) {
     });
 }
 
-/* ---------- Travel tab ---------- */
+/* ---------- travel tab ---------- */
 
-// Builds the link to the booking partner's website for a place
+// link to the booking site for a place
 function bookingLink(place) {
     const url = new URL(BOOKING_URL);
     url.searchParams.set(
@@ -717,7 +716,7 @@ function renderTravel(trends) {
         ? `${currentPlace.name}, ${currentPlace.country}`
         : currentPlace.name;
 
-    // The months scoring "good" or better, best first. If there are none, show the closest three.
+    // months rated good or better, best first. if there are none, show the closest three
     const ranked = [...trends.months].sort((a, b) => b.score - a.score);
     const comfortable = ranked.filter((m) => m.score >= 55);
     const picks = (comfortable.length > 0 ? comfortable : ranked)
@@ -743,7 +742,7 @@ function renderTravel(trends) {
         )
         .join("");
 
-    // The 18–26 range matches IDEAL_TEMP_LOW and IDEAL_TEMP_HIGH in services/travel.py
+    // 18 and 26 match IDEAL_TEMP_LOW and IDEAL_TEMP_HIGH in services/travel.py
     travelNote.textContent =
         `Comfort rating from average temperature (ideal ${showTemp(18)}–${showTemp(26)}) ` +
         `and rainfall, ${trends.first_year}–${trends.last_year}. ` +
@@ -764,14 +763,14 @@ function renderTravel(trends) {
     travelResults.classList.remove("hidden");
 }
 
-/* ---------- City suggestions while typing ---------- */
+/* ---------- city suggestions ---------- */
 
 let suggestions = [];
-let activeIndex = -1; // which suggestion is highlighted with the arrow keys (-1 = none)
+let activeIndex = -1; // suggestion highlighted with the arrow keys, -1 means none
 let suggestTimer = null;
-let suggestRequestId = 0; // lets us ignore answers that arrive after a newer request
+let suggestRequestId = 0; // used to ignore answers that arrive late
 
-// "Springfield, Illinois" (the region is left out when it just repeats the name)
+// "Springfield, Illinois", skips the region when it just repeats the name
 function suggestionLabel(suggestion) {
     if (suggestion.admin1 && suggestion.admin1 !== suggestion.name) {
         return `${suggestion.name}, ${suggestion.admin1}`;
@@ -812,19 +811,19 @@ async function fetchSuggestions(query) {
         const response = await fetch(`/api/suggest?${new URLSearchParams({ q: query })}`);
         const data = await response.json();
 
-        if (requestId !== suggestRequestId) return; // a newer request has replaced this one
+        if (requestId !== suggestRequestId) return; // a newer request replaced this one
 
         suggestions = response.ok ? data.suggestions : [];
         activeIndex = -1;
         renderSuggestions();
     } catch (error) {
-        // Suggestions are a nice extra, so a failure is ignored quietly
+        // suggestions are a bonus, so ignore failures
     }
 }
 
 function chooseSuggestion(suggestion) {
     clearTimeout(suggestTimer);
-    suggestRequestId++; // cancels any answer still on its way
+    suggestRequestId++; // cancel any answer still on its way
 
     const label = suggestionLabel(suggestion);
     input.value = label;
@@ -840,7 +839,7 @@ function chooseSuggestion(suggestion) {
     );
 }
 
-// Wait until the user pauses typing, so we don't ask the server after every key
+// wait for a pause in typing so we don't ask the server on every key
 input.addEventListener("input", () => {
     clearTimeout(suggestTimer);
     const query = input.value.trim();
@@ -873,7 +872,7 @@ input.addEventListener("keydown", (event) => {
     }
 });
 
-// "mousedown" fires before the input loses focus, so the click isn't lost
+// mousedown fires before the input loses focus, so the click isn't lost
 suggestionsList.addEventListener("mousedown", (event) => {
     const item = event.target.closest("li");
     if (!item) return;
@@ -882,21 +881,21 @@ suggestionsList.addEventListener("mousedown", (event) => {
     chooseSuggestion(suggestions[Number(item.dataset.index)]);
 });
 
-// Clicking anywhere else closes the list
+// clicking anywhere else closes the list
 document.addEventListener("click", (event) => {
     if (!event.target.closest(".search-box")) {
         hideSuggestions();
     }
 });
 
-/* ---------- Search ---------- */
+/* ---------- search ---------- */
 
-// `params` says what to look up: a city name, or coordinates (suggestion or "use my location")
+// params is either a city name or coordinates (from a suggestion or the location button)
 async function searchWeather(params) {
     showMessage("Loading...");
     resultsSection.classList.add("hidden");
 
-    // Forget any climate request that is still on its way for the previous place
+    // forget any climate request still on its way for the previous place
     trendsRequestId++;
     trendsLoading = false;
 
@@ -916,7 +915,7 @@ async function searchWeather(params) {
         renderHourly(data.forecast);
         renderDaily(data.forecast);
 
-        // Reset the other tabs for this place, then start on the Forecast tab
+        // reset the other tabs and start on the forecast
         clearHistoryResults();
         setupHistoryDates();
         clearTrendsResults();
@@ -927,9 +926,9 @@ async function searchWeather(params) {
     }
 }
 
-// Runs when the user clicks Search or presses Enter with nothing highlighted
+// runs on Search click, or Enter with nothing highlighted
 form.addEventListener("submit", (event) => {
-    event.preventDefault(); // stops the page from reloading
+    event.preventDefault(); // stops the page reloading
     clearTimeout(suggestTimer);
     suggestRequestId++;
     hideSuggestions();
@@ -940,7 +939,7 @@ form.addEventListener("submit", (event) => {
     }
 });
 
-// Runs when the user clicks the 📍 button
+// runs when the location button is clicked
 locationButton.addEventListener("click", () => {
     hideSuggestions();
 

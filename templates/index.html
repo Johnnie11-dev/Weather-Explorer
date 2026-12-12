@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Weather Explorer</title>
 
-    <!-- Sets the theme before the page paints, so there's no white flash in dark mode -->
+    <!-- set the theme before the page draws, avoids a white flash in dark mode -->
     <script>
         (function () {
             var theme = null;
@@ -54,7 +54,7 @@
 
         <p id="message" class="message"></p>
 
-        <!-- Everything below appears after a successful search -->
+        <!-- everything below shows after a successful search -->
         <div id="results" class="hidden">
             <nav class="tabs" role="tablist">
                 <button type="button" class="tab active" data-tab="forecast" role="tab" aria-selected="true">Forecast</button>
@@ -63,7 +63,7 @@
                 <button type="button" class="tab" data-tab="travel" role="tab" aria-selected="false">Travel</button>
             </nav>
 
-            <!-- Forecast tab -->
+            <!-- forecast tab -->
             <div id="tab-forecast" class="tab-panel">
                 <div class="forecast-grid">
                     <section id="current" class="card"></section>
@@ -82,7 +82,7 @@
                 </div>
             </div>
 
-            <!-- Past weather tab -->
+            <!-- past weather tab -->
             <div id="tab-history" class="tab-panel hidden">
                 <section class="card panel">
                     <h2>Past weather</h2>
@@ -97,7 +97,7 @@
                 </section>
             </div>
 
-            <!-- Climate tab -->
+            <!-- climate tab -->
             <div id="tab-climate" class="tab-panel hidden">
                 <section class="card panel">
                     <h2>Climate trends</h2>
@@ -128,7 +128,7 @@
                 </section>
             </div>
 
-            <!-- Travel tab -->
+            <!-- travel tab -->
             <div id="tab-travel" class="tab-panel hidden">
                 <section class="card panel">
                     <h2>Best time to visit</h2>

@@ -13,14 +13,14 @@ from services.trends import get_trends
 
 app = Flask(__name__)
 
-ARCHIVE_START = date(1940, 1, 1)  # earliest date the history data covers
+ARCHIVE_START = date(1940, 1, 1)  # the history data starts here
 ARCHIVE_DELAY_DAYS = 5  # the newest days aren't in the archive yet
-MAX_RANGE_DAYS = 366  # longest range allowed in one history request
+MAX_RANGE_DAYS = 366  # longest range for one history request
 ALLOWED_TREND_YEARS = (5, 10, 20, 30)
 
 
+# reads lat/lon from the url, returns None if they're missing or out of range
 def read_coordinates():
-    """Read and check lat/lon from the web address. Returns None if they're not valid."""
     try:
         latitude = float(request.args.get("lat", ""))
         longitude = float(request.args.get("lon", ""))
@@ -62,7 +62,7 @@ def weather():
             place = find_city(city)
             place["named"] = True
         elif coordinates is not None:
-            # A picked suggestion or the "use my location" button sends coordinates instead
+            # a picked suggestion or the location button sends coordinates instead of a city
             latitude, longitude = coordinates
             name = request.args.get("name", "").strip()[:100]
             country = request.args.get("country", "").strip()[:100]
@@ -71,7 +71,7 @@ def weather():
                 "country": country if name else "",
                 "latitude": latitude,
                 "longitude": longitude,
-                "named": bool(name),  # a bare "your location" can't be used for booking links
+                "named": bool(name),  # bare coordinates can't make a booking link
             }
         else:
             return jsonify({"error": "Please enter a city name."}), 400
@@ -89,7 +89,7 @@ def history():
     if coordinates is None:
         return jsonify({"error": "Search for a city first."}), 400
 
-    # Check the dates before calling the API
+    # check the dates before calling the api
     try:
         start = datetime.strptime(request.args.get("start", ""), "%Y-%m-%d").date()
         end = datetime.strptime(request.args.get("end", ""), "%Y-%m-%d").date()
