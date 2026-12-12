@@ -73,6 +73,6 @@ The hotel button links to a placeholder. To point it at a real booking site, cha
 
 ## Credits
 
-- Inspired by the developer behind [cnbcode.com](https://cnbcode.com) ([aguywithacoolterminal](https://github.com/aguywithacoolterminal) on GitHub).
+- Inspired by the developer behind [cnbcode.com](https://cnbcode.com) ([guy-with-a-cool-terminal](https://github.com/aguywithacoolterminal) on GitHub).
 - Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
