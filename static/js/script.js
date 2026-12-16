@@ -1,4 +1,7 @@
-const BOOKING_URL = "https://example.com/hotels";
+// SafariBnB's public explore page: live hotel prices, local stays and places to relax.
+// It reads destination, lat, lon, month and src from the link (see bookingLink below).
+const BOOKING_URL = "https://safaribnb.co.ke/explore";
+const BOOKING_SOURCE = "weather-explorer";
 
 // open-meteo weather codes -> description and icon
 const WEATHER_CODES = {
@@ -701,13 +704,27 @@ function drawCharts(trends) {
 
 /* ---------- travel tab ---------- */
 
-// link to the booking site for a place
-function bookingLink(place) {
+// the next of the suggested months, counting the current month, so the stay lands in good weather
+function nextGoodMonth(picks) {
+    const now = new Date().getMonth() + 1;
+    const ahead = (m) => (m.month - now + 12) % 12;
+    const next = [...picks].sort((a, b) => ahead(a) - ahead(b))[0];
+    return next ? next.month : null;
+}
+
+// link to the booking site for a place, with coordinates so it doesn't have to look the city up
+function bookingLink(place, month) {
     const url = new URL(BOOKING_URL);
-    url.searchParams.set(
-        "destination",
-        place.country ? `${place.name}, ${place.country}` : place.name
-    );
+    if (place.named) {
+        url.searchParams.set(
+            "destination",
+            place.country ? `${place.name}, ${place.country}` : place.name
+        );
+    }
+    url.searchParams.set("lat", Number(place.latitude).toFixed(4));
+    url.searchParams.set("lon", Number(place.longitude).toFixed(4));
+    if (month) url.searchParams.set("month", String(month));
+    url.searchParams.set("src", BOOKING_SOURCE);
     return url.toString();
 }
 
@@ -748,17 +765,15 @@ function renderTravel(trends) {
         `and rainfall, ${trends.first_year}–${trends.last_year}. ` +
         `It doesn't account for crowds, prices, humidity or local events.`;
 
-    if (currentPlace.named) {
-        travelAction.innerHTML = `
-            <a class="button-link" href="${escapeHtml(bookingLink(currentPlace))}" target="_blank" rel="noopener noreferrer">
-                🏨 Find hotels in ${escapeHtml(currentPlace.name)} →
-            </a>
-            <p class="fineprint">Opens our booking partner's website in a new tab.</p>
-        `;
-    } else {
-        travelAction.innerHTML =
-            `<p class="fineprint">Search for a named city to get a hotel booking link.</p>`;
-    }
+    const linkLabel = currentPlace.named
+        ? `🏨 Hotels & places to relax in ${escapeHtml(currentPlace.name)} →`
+        : "🏨 Hotels & places to relax near you →";
+    travelAction.innerHTML = `
+        <a class="button-link" href="${escapeHtml(bookingLink(currentPlace, nextGoodMonth(picks)))}" target="_blank" rel="noopener noreferrer">
+            ${linkLabel}
+        </a>
+        <p class="fineprint">Opens SafariBnB in a new tab with live prices for your best travel month.</p>
+    `;
 
     travelResults.classList.remove("hidden");
 }

@@ -62,17 +62,17 @@ It is deliberately simple. It uses average temperature and rainfall only, and do
 
 ## Configuration
 
-The hotel button links to a placeholder. To point it at a real booking site, change `BOOKING_URL` at the top of `static/js/script.js`. The destination is added to the link automatically.
+The hotel button opens SafariBnB's public explore page (`BOOKING_URL` at the top of `static/js/script.js`). The link carries the destination, coordinates, the next good travel month and `src=weather-explorer`, for example `https://safaribnb.co.ke/explore?destination=Nairobi, Kenya&lat=-1.2864&lon=36.8172&month=7&src=weather-explorer`.
 
 ## Roadmap
 
 - Longer date ranges for past weather
 - A section on notable weather events and the response to them
 - Deploying it online
-- A real booking-partner integration
+- ~~A real booking-partner integration~~ (links to SafariBnB explore)
 
 ## Credits
 
-- Inspired by the developer behind [cnbcode.com](https://cnbcode.com) ([guy-with-a-cool-terminal](https://github.com/aguywithacoolterminal) on GitHub).
+- Inspired by the developer behind [cnbcode.com](https://cnbcode.com) ([guy-with-a-cool-terminal](https://github.com/guy-with-a-cool-terminal) on GitHub).
 - Weather data by [Open-Meteo.com](https://open-meteo.com/).
 
